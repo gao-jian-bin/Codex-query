@@ -3,6 +3,7 @@
   "displayName": "Codex-query",
   "description": "Show account credits and model quota in VSCode.",
   "version": "0.0.1",
+  "license": "Apache-2.0",
   "publisher": "local",
   "scripts": {
     "package": "npx --yes @vscode/vsce package",
