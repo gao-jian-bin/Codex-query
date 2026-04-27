@@ -1,0 +1,119 @@
+{
+  "name": "codex-query",
+  "displayName": "Codex-query",
+  "description": "Show account credits and model quota in VSCode.",
+  "version": "0.0.1",
+  "publisher": "local",
+  "scripts": {
+    "package": "npx --yes @vscode/vsce package",
+    "install:local": "code --install-extension codex-query-0.0.1.vsix --force"
+  },
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [
+    "onStartupFinished",
+    "onView:codexQueryView",
+    "onCommand:codexQuery.login",
+    "onCommand:codexQuery.refresh",
+    "onCommand:codexQuery.showDetails",
+    "onCommand:codexQuery.logout"
+  ],
+  "main": "./extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "codexQuery.login",
+        "title": "Codex-query: Login",
+        "icon": "$(sign-in)"
+      },
+      {
+        "command": "codexQuery.refresh",
+        "title": "Codex-query: Refresh",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "codexQuery.showDetails",
+        "title": "Codex-query: Show Details",
+        "icon": "$(output)"
+      },
+      {
+        "command": "codexQuery.logout",
+        "title": "Codex-query: Logout",
+        "icon": "$(sign-out)"
+      }
+    ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "codexQuery",
+          "title": "Codex-query",
+          "icon": "resources/codex-query.svg"
+        }
+      ]
+    },
+    "views": {
+      "codexQuery": [
+        {
+          "id": "codexQueryView",
+          "name": "Quota"
+        }
+      ]
+    },
+    "viewsWelcome": [
+      {
+        "view": "codexQueryView",
+        "contents": "Login to query credits and model quota.\n[Login](command:codexQuery.login)"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "codexQuery.refresh",
+          "when": "view == codexQueryView",
+          "group": "navigation@1"
+        },
+        {
+          "command": "codexQuery.login",
+          "when": "view == codexQueryView",
+          "group": "navigation@2"
+        },
+        {
+          "command": "codexQuery.logout",
+          "when": "view == codexQueryView",
+          "group": "navigation@3"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Codex-query",
+      "properties": {
+        "codexQuery.clientId": {
+          "type": "string",
+          "default": "app_EMoamEEZ73f0CkXaXp7hrann",
+          "description": "Google OAuth client_id used by the Codex-query OAuth flow."
+        },
+        "codexQuery.callbackPort": {
+          "type": "number",
+          "default": 1455,
+          "minimum": 0,
+          "description": "Local OAuth callback port. Codex OAuth expects 1455 by default."
+        },
+        "codexQuery.refreshIntervalMinutes": {
+          "type": "number",
+          "default": 15,
+          "minimum": 1,
+          "description": "How often the status bar quota display refreshes."
+        },
+        "codexQuery.probeModel": {
+          "type": "string",
+          "default": "gpt-5.4",
+          "description": "Model used for the tiny quota probe request."
+        }
+      }
+    }
+  }
+}
