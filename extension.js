@@ -26,6 +26,7 @@ const SECRET_KEYS = {
 };
 
 let statusBar;
+let refreshStatusBar;
 let output;
 let lastQuota;
 let refreshTimer;
@@ -132,7 +133,13 @@ function activate(context) {
   statusBar.text = '$(account) Codex-query';
   statusBar.show();
 
-  context.subscriptions.push(output, statusBar);
+  refreshStatusBar = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Right, 99);
+  refreshStatusBar.command = 'codexQuery.refresh';
+  refreshStatusBar.tooltip = 'Refresh Codex-query quota.';
+  refreshStatusBar.text = '$(refresh) Refresh';
+  refreshStatusBar.show();
+
+  context.subscriptions.push(output, statusBar, refreshStatusBar);
   context.subscriptions.push(vscode.window.registerTreeDataProvider('codexQueryView', treeProvider));
   context.subscriptions.push(vscode.commands.registerCommand('codexQuery.login', () => login(context)));
   context.subscriptions.push(vscode.commands.registerCommand('codexQuery.refresh', () => refreshQuota(context, true)));
@@ -209,10 +216,17 @@ async function login(context) {
 }
 
 async function refreshQuota(context, showErrors) {
+  setRefreshButtonBusy(true);
   try {
     const hasToken = await context.secrets.get(SECRET_KEYS.refreshToken);
     if (!hasToken) {
       setLoggedOutStatus();
+      if (showErrors) {
+        const choice = await vscode.window.showInformationMessage('Codex-query is not logged in.', 'Login');
+        if (choice === 'Login') {
+          await login(context);
+        }
+      }
       return false;
     }
 
@@ -244,6 +258,8 @@ async function refreshQuota(context, showErrors) {
       vscode.window.showErrorMessage(`Codex-query refresh failed: ${error.message || error}`);
     }
     return false;
+  } finally {
+    setRefreshButtonBusy(false);
   }
 }
 
@@ -795,6 +811,14 @@ function setLoggedOutStatus() {
   if (treeProvider) {
     treeProvider.setLoggedOut();
   }
+}
+
+function setRefreshButtonBusy(isBusy) {
+  if (!refreshStatusBar) {
+    return;
+  }
+  refreshStatusBar.text = isBusy ? '$(sync~spin) Refresh' : '$(refresh) Refresh';
+  refreshStatusBar.tooltip = isBusy ? 'Refreshing Codex-query quota...' : 'Refresh Codex-query quota.';
 }
 
 function shortModelName(modelId) {
